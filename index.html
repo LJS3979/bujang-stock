@@ -27,13 +27,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media(max-width:600px) and (orientation:portrait){#stage{width:100%!important}}
+@media(max-width:600px) and (orientation:portrait){#stage{width:100%!important}body{background:var(--yel)!important}}
+.hold>*{visibility:hidden}
 #stage{position:relative;height:100%;width:min(100%,62vh);margin:auto;overflow:hidden;background:var(--yel);touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 </style>
 </head>
 <body>
-<main id="stage">
+<main id="stage" class="hold">
 <canvas id="cv" aria-label="주식 차트와 주인공이 보이는 게임 화면"></canvas>
 
 <style>
@@ -58,7 +59,8 @@ h1{margin:0;font-size:clamp(38px,12.5vw,54px);line-height:1.08;font-weight:700;c
 #how{margin:14px 0 0;padding:0;list-style:none;line-height:1.6}
 #how b{display:inline-block;padding:0 6px;color:#fff}
 #go,#again{pointer-events:auto;min-height:56px;border:3px solid var(--ink);background:var(--red);color:#fff;font-size:22px;font-weight:700;box-shadow:0 5px 0 var(--ink);padding:0 28px}
-#start{display:flex;gap:10px;margin-top:18px}#title.wait{opacity:0}#title.in *{pointer-events:none!important}
+#start{display:flex;gap:10px;margin-top:18px}@media(max-height:690px){#title{padding-top:18px}#start{margin-top:12px!important}#how{margin-top:10px!important;line-height:1.5!important}#me{margin-top:4px!important}}
+#title.wait{opacity:0}#title.in *{pointer-events:none!important}
 #title.in h1{animation:stamp .24s 1.28s cubic-bezier(.3,1.5,.5,1) backwards}
 #title.in #how,#title.in #start,#title.in #me{animation:rise .25s 1.55s ease-out backwards}
 #title.in #start{animation-delay:1.65s}#title.in #me{animation-delay:1.7s}
@@ -683,11 +685,15 @@ async function ranking(){
 $('rank').onclick=ranking;$('rx').onclick=()=>$('rk').hidden=true;
 
 /* ---------- 첫 화면 연출 (페이지를 열 때 한 번, 터치하면 건너뛴다) ---------- */
-const skipIntro=()=>{intro=INTRO;$('title').classList.remove('wait','in')};
-if(matchMedia('(prefers-reduced-motion:reduce)').matches)skipIntro();else{ // 화면 크기가 자리 잡고 글꼴이 준비된 뒤에 시작한다 (최대 0.8초 기다림)
-  const t0=performance.now();let since=t0,key='',font=false;document.fonts.load('bold 40px Galmuri11','부').then(()=>font=true,()=>font=true);
-  (function settle(){if(intro>=INTRO)return;const t=performance.now(),q=innerWidth+'x'+innerHeight;if(q!==key){key=q;since=t}
-    if(t-t0>800||font&&t-since>150){ready=true;$('title').classList.remove('wait');$('title').classList.add('in')}else requestAnimationFrame(settle)})()}
+const skipIntro=()=>{intro=INTRO;$('stage').classList.remove('hold');$('title').classList.remove('wait','in')};
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)skipIntro();else{ // 화면 크기가 자리 잡고 글꼴이 준비될 때까지 노란 화면만 보인다
+  // 카톡 같은 앱 안 브라우저는 창이 다 열린 뒤에 높이를 한 번 바꾸므로, 그때까지 기다린다 (최대 1.5초)
+  const app=/KAKAOTALK|NAVER|DaumApps|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent),t0=performance.now();let since=t0,key='',moved=0,font=false;
+  document.fonts.load('bold 40px Galmuri11','부').then(()=>font=true,()=>font=true);
+  (function settle(){if(intro>=INTRO)return;const t=performance.now(),b=$('stage').getBoundingClientRect(),q=[innerWidth,innerHeight,b.top|0,b.height|0].join();
+    if(q!==key){if(key)moved++;key=q;since=t}
+    const calm=app?(moved?t-since>250:t-t0>1200):t-since>150;
+    if(t-t0>(app?1500:800)||font&&calm){ready=true;$('stage').classList.remove('hold');$('title').classList.remove('wait');$('title').classList.add('in')}else requestAnimationFrame(settle)})()}
 $('stage').addEventListener('pointerdown',()=>{if(intro<INTRO)skipIntro()},true);addEventListener('keydown',()=>{if(intro<INTRO)skipIntro()},true);
 
 /* ---------- 일시정지, 메인 ---------- */
