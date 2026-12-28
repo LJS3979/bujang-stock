@@ -656,21 +656,29 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('txt').tex
 const RK=window.RANK?.url&&window.RANK?.key?window.RANK:null;let run=null,uid='';
 try{run=JSON.parse(localStorage.getItem('bujang-run')||'null');uid=localStorage.getItem('bujang-id')||'';if(!uid&&RK){uid=crypto.randomUUID();localStorage.setItem('bujang-id',uid)}}catch{uid=uid||crypto.randomUUID()}
 $('rank').hidden=!RK;
+if(RK){const l=document.createElement('link');l.rel='preconnect';l.href=RK.url;l.crossOrigin='anonymous';document.head.append(l)}
+// 이미 올린 내용이면 다시 올리지 않고, 지난번 순위를 먼저 보여준다
+let sent='',board=null;try{sent=localStorage.getItem('bujang-sent')||'';board=JSON.parse(localStorage.getItem('bujang-board')||'null')}catch{}
+const keepLocal=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 async function rpc(fn,body){const r=await fetch(RK.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:RK.key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error((await r.json().catch(()=>({}))).message||r.status);return r.json()}
 // 이름을 찜한다. 겹칠 때만 false, 연결이 안 되면 일단 통과
 async function claim(v){if(!RK)return true;try{return await rpc('claim_name',{p_id:uid,p_name:v})!==false}catch{return true}}
 // 내 최고 기록을 올린다. 성공하면 순위를 돌려준다
-async function submit(){if(!RK||!run||!look.name)return null;const{name,...l}=look;
-  try{const r=await rpc('submit_score',{p_id:uid,p_name:name,p_look:l,p_peak:run.peak,p_taps:run.taps,p_home:run.home});if(mode==='end'&&Number.isInteger(r))$('es').textContent='지금 전체 '+r+'위! '+$('es').textContent;return r}catch(e){if(e.message==='name taken'&&mode==='end')$('es').textContent='닉네임이 겹쳐서 순위에 못 올렸어요. 메인에서 이름을 바꿔주세요.';return e.message==='name taken'?'taken':null}}
+async function submit(){if(!RK||!run||!look.name)return null;const{name,...l}=look,key=JSON.stringify([run.peak,look]);if(key===sent)return 'same';
+  try{const r=await rpc('submit_score',{p_id:uid,p_name:name,p_look:l,p_peak:run.peak,p_taps:run.taps,p_home:run.home});sent=key;keepLocal('bujang-sent',sent);if(mode==='end'&&Number.isInteger(r))$('es').textContent='지금 전체 '+r+'위! '+$('es').textContent;return r}catch(e){if(e.message==='name taken'&&mode==='end')$('es').textContent='닉네임이 겹쳐서 순위에 못 올렸어요. 메인에서 이름을 바꿔주세요.';return e.message==='name taken'?'taken':null}}
 const cleanLook=o=>{const q={sex:o?.sex==='f'?'f':'m'};for(const i in MAX)q[i]=Number.isInteger(o?.[i])?clamp(o[i],0,MAX[i]):BASE[q.sex][i];return q};
+function drawBoard(list){
+  $('rl').textContent='';for(const x of list){const li=document.createElement('li'),el=(t,v)=>{const e=document.createElement(t);e.textContent=v;return e},m=document.createElement('div');
+    if(x.me)li.className='me';m.append(el('strong',x.name),el('span',HOME[clamp(x.home|0,0,6)].name+', '+(x.taps|0)+'번 버팀'));
+    li.append(el('b',x.rank),face(cleanLook(x.look)),m,el('em',short(Number(x.peak)||0)));$('rl').append(li)}}
 async function ranking(){
-  $('rk').hidden=false;$('rl').textContent='';$('rm').hidden=false;$('rm').textContent='순위를 불러오는 중이에요.';
-  try{const mine=await submit();const list=await rpc('top_scores',{p_id:uid});
-    $('rm').hidden=list.length>0&&mine!=='taken';$('rm').textContent=mine==='taken'?'다른 분이 먼저 쓰는 닉네임이라 내 기록이 안 올라갔어요. 메인에서 이름을 바꿔주세요.':'아직 아무도 없어요. 첫 번째로 올라가 보세요.';
-    for(const x of list){const li=document.createElement('li'),el=(t,v)=>{const e=document.createElement(t);e.textContent=v;return e},m=document.createElement('div');
-      if(x.me)li.className='me';m.append(el('strong',x.name),el('span',HOME[clamp(x.home|0,0,6)].name+', '+(x.taps|0)+'번 버팀'));
-      li.append(el('b',x.rank),face(cleanLook(x.look)),m,el('em',short(Number(x.peak)||0)));$('rl').append(li)}
-  }catch{$('rm').hidden=false;$('rm').textContent='순위를 못 불러왔어요. 인터넷을 확인하고 다시 해주세요. ';const b=document.createElement('button');b.textContent='다시 불러오기';b.onclick=ranking;$('rm').append(b)}}
+  const msg=t=>{$('rm').hidden=!t;$('rm').textContent=t};
+  $('rk').hidden=false;const old=Array.isArray(board)&&board.length;if(old)drawBoard(board);else $('rl').textContent='';msg(old?'':'순위를 불러오는 중이에요.');
+  try{let mine=await submit(),list=await rpc('top_scores',{p_id:uid});
+    if(mine==='same'&&!list.some(x=>x.me)){sent='';mine=await submit();list=await rpc('top_scores',{p_id:uid})}
+    board=list;keepLocal('bujang-board',JSON.stringify(list));drawBoard(list);
+    msg(mine==='taken'?'다른 분이 먼저 쓰는 닉네임이라 내 기록이 안 올라갔어요. 메인에서 이름을 바꿔주세요.':list.length?'':'아직 아무도 없어요. 첫 번째로 올라가 보세요.');
+  }catch{msg(old?'최신 순위를 못 불러와서 지난번 순위를 보여드려요. ':'순위를 못 불러왔어요. 인터넷을 확인하고 다시 해주세요. ');const b=document.createElement('button');b.textContent='다시 불러오기';b.onclick=ranking;$('rm').append(b)}}
 $('rank').onclick=ranking;$('rx').onclick=()=>$('rk').hidden=true;
 
 /* ---------- 첫 화면 연출 (페이지를 열 때 한 번, 터치하면 건너뛴다) ---------- */
