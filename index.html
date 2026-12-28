@@ -135,7 +135,7 @@ h1{margin:0;font-size:clamp(38px,12.5vw,54px);line-height:1.08;font-weight:700;c
 #rm{margin:0;padding:16px}#rl{flex:1;overflow-y:auto;touch-action:pan-y;margin:0;padding:0 0 20px;list-style:none}
 #rl li{display:grid;grid-template-columns:34px 44px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 16px;border-bottom:2px solid #e6dcb8}
 #rl .me{background:var(--yel)}#rl b:first-child{font-size:20px;text-align:center}#rl li:nth-child(-n+3) b:first-child{color:var(--red)}
-#rl canvas{width:44px;height:44px;image-rendering:pixelated}#rl span{display:block;font-size:13px}#rl strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rl em{font-style:normal;font-weight:700;font-size:18px}
+#rl canvas{width:42px;height:42px;image-rendering:pixelated}#rl span{display:block;font-size:13px}#rl strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rl em{font-style:normal;font-weight:700;font-size:18px}
 </style>
 <section id="rk" hidden aria-label="랭킹"><header><h2>재산 순위</h2><button id="rx">닫기</button></header><p id="rm" role="status"></p><ol id="rl"></ol></section>
 <form id="nm" hidden autocomplete="off">
@@ -228,13 +228,13 @@ const SH='#ffffff',SHD='#cdd5ec',PT='#33406e',TEAR='#4db6ff';
 const SKINS=[['#ffe3cc','#f0bd9b','#d99a80','#f9d3b8','#e2bda4'],['#ffcfa3','#eda878','#c98a72','#f4bd90','#dfac86'],['#f0b585','#d3915f','#b0704c','#e3a573','#c79468'],['#c98a5c','#a66a41','#85502f','#ba7b4e','#9d6b47'],['#8f5a3c','#6f4129','#532d1b','#815034','#63402c']];
 // [머리색, 윤기, 그늘]
 const HAIRS=[['#38263f','#5f4568','#2a1b30','검정'],['#6b3f2a','#95613f','#4f2c1d','갈색'],['#a8693a','#d0935a','#834e28','밝은 갈색'],['#e6b84a','#f9dc85','#c2942f','금발'],['#b5303a','#dd5f62','#8a2029','빨강'],['#f08cb4','#ffbdd5','#cc6690','분홍'],['#3a63c4','#6d95ea','#28489a','파랑'],['#a9adb8','#d4d7df','#858a97','은색']];
-const OPT={hair:['헝클어진','덮머','가르마','투블럭','곱슬','올백','민머리','단발','생머리','웨이브','포니테일','똥머리'],
-  eye:['피곤한','또렷한','순한','날카로운','속눈썹'],glass:['없음','뿔테','금테'],beard:['없음','수염 자국','콧수염','턱수염'],ex:{mole:'점',blush:'볼터치',freck:'주근깨',ear:'귀걸이'}};
+const OPT={hair:['헝클어진','덮머','가르마','투블럭','곱슬','올백','민머리','칼단발','생머리','굵은 웨이브','포니테일','똥머리','시스루뱅','히메컷','땋은 양갈래','옆땋기','반묶음','숏컷','허쉬컷','트윈테일'],
+  eye:['피곤한','또렷한','순한','날카로운','속눈썹','동그란','고양이상','강아지상','눈웃음','초롱초롱'],jaw:['기본','둥근형','각진형','V라인'],glass:['없음','뿔테','금테'],beard:['없음','수염 자국','콧수염','턱수염'],ex:{mole:'점',blush:'볼터치',freck:'주근깨',ear:'귀걸이'}};
 // 남/여 기본 모습. 꾸민 내용은 성별마다 따로 저장된다
 const BASE={
-  m:{skin:1,hair:0,hc:0,eye:0,glass:0,beard:1,mole:0,blush:0,freck:0,ear:0},
-  f:{skin:0,hair:8,hc:1,eye:4,glass:0,beard:0,mole:0,blush:1,freck:0,ear:1}};
-const MAX={skin:4,hair:11,hc:7,eye:4,glass:2,beard:3,mole:1,blush:1,freck:1,ear:1};
+  m:{skin:1,jaw:0,hair:0,hc:0,eye:0,glass:0,beard:1,mole:0,blush:0,freck:0,ear:0},
+  f:{skin:0,jaw:3,hair:12,hc:1,eye:5,glass:0,beard:0,mole:0,blush:1,freck:0,ear:1}};
+const MAX={skin:4,jaw:3,hair:19,hc:7,eye:9,glass:2,beard:3,mole:1,blush:1,freck:1,ear:1};
 const looks={m:{...BASE.m},f:{...BASE.f}};
 let look={name:'',sex:'m',...BASE.m},SK,SKD,LINE,SKH,STUB,HAIR,HL,HD;
 try{const q=JSON.parse(localStorage.getItem('bujang-look')||'{}'),sex=q.sex==='f'?'f':'m',old=q.m||q.f?q:{[sex]:q}; // 예전 저장본도 읽는다
@@ -245,13 +245,42 @@ const keep=()=>{for(const i in MAX)looks[look.sex][i]=look[i]};
 const saveLook=()=>{keep();paint();try{localStorage.setItem('bujang-look',JSON.stringify({name:look.name,sex:look.sex,...looks}))}catch{}};
 const setSex=x=>{keep();look={name:look.name,sex:x,...looks[x]}};
 // 몸 뒤로 넘어가는 머리
-function hairBack(g,y){const h=look.hair;
-  if(h===7)RR(g,-14,y-5,28,28,HD,5);
-  if(h===8)RR(g,-14,y-5,28,50,HD,5);
-  if(h===9){RR(g,-15,y-5,30,24,HD,5);for(let i=0;i<5;i++)RR(g,-17+i%2*2,y+13+i*6,34-i%2*4,8,HD,3)}
-  if(h===10){RR(g,6,y-8,11,9,HD,3);RR(g,11,y-4,8,34,HD,3);R(g,9,y-4,3,5,RED)}
-  if(h===11)RR(g,-6,y-14,12,12,HAIR,4)}
-function hairFront(g,y){const h=look.hair,B=(x,b,w,k,q=HAIR)=>R(g,x,y+b,w,k,q),sides=(k,w=3)=>{B(-12,2,w,k);B(12-w,2,w,k)};
+function hairBack(g,y){const h=look.hair,B=(x,b,w,k,q=HD)=>R(g,x,y+b,w,k,q),tie=look.hc===4?'#ffd23e':RED;
+  if(h<7)return;
+  if(h===7)RR(g,-15,y-1,30,24,HD,5);
+  if(h===8||h===12||h===13||h===16)RR(g,-15,y-1,30,48,HD,4);
+  if(h===9){RR(g,-17,y,34,30,HD,6);RR(g,-18,y+18,36,22,HD,5)}
+  if(h===10){for(const[x,b,w,k]of[[3,-12,11,8],[9,-9,9,9],[12,-2,8,12],[13,9,7,12],[12,20,6,9],[11,28,4,5]])RR(g,x,y+b,w,k,HAIR,2);B(13,-3,2,22,HL);B(16,6,1,18);B(5,-9,3,6,tie)}
+  if(h===11){[3,5,6,7,7,7,7,6,5].forEach((q,n)=>B(-q,-17+n,q*2,1,HAIR));B(-4,-15,5,1,HL);B(-5,-14,2,1,HL);B(2,-12,3,1);B(-1,-10,4,1)}
+  if(h===14)RR(g,-13,y-1,26,20,HD,4);
+  if(h===15)RR(g,-14,y-1,28,24,HD,4);
+  if(h===17)RR(g,-12,y-1,24,19,HD,4);
+  if(h===18){RR(g,-15,y-1,30,30,HD,5);B(-17,27,6,2);B(11,27,6,2)}
+  if(h===19)for(const m of[-1,1])for(const[x,b,w,k]of[[13,-6,8,8],[15,0,8,14],[15,12,7,12],[14,22,5,7],[13,28,3,3]]){const q=m>0?x:-x-w;RR(g,q,y+b,w,k,HAIR,2);if(b===0||b===12)B(m>0?q+2:q+w-3,b+1,1,k-2,HL)}
+  if(h===16){for(const m of[-1,1]){B(m>0?2:-9,-13,7,2,tie);B(m>0?2:-10,-11,8,4,tie);B(m>0?3:-9,-7,6,1,tie)}B(-2,-12,4,5,'#7a1220')}}
+// 7번부터: 둥근 정수리에 앞머리와 옆머리를 조합한다
+function longFront(g,y,h){const B=(x,b,w,k,q=HAIR)=>R(g,Math.round(x),y+b,w,k,q),tie=look.hc===4?'#ffd23e':RED;
+  const dome=(up=0)=>{[5,8,10,11,12,13,13,14,14].forEach((q,n)=>B(-q,-7-up+n,q*2,1+up));B(-9,-2,3,1,HL);B(-6,-3,4,1,HL);B(-2,-4,5,1,HL);B(6,-2,3,1,HL)},
+    lock=(x,b,k,w)=>{B(x,b,w,k-3);B(x<0?x+1:x,b+k-3,w-1,2);B(x<0?x+2:x,b+k-1,Math.max(1,w-2),1);if(w>2)B(x<0?x+w-1:x,b+3,1,k-7,HD)},
+    full=()=>{B(-10,1,20,5);B(-10,6,4,1);B(-5,6,4,1);B(0,6,5,1);B(6,6,4,1);B(-6,2,1,4,HD);B(-1,3,1,3,HD);B(5,2,1,4,HD)},
+    thin=()=>{B(-11,1,22,2);for(const[x,w,k]of[[-10,2,5],[-7,2,3],[-4,1,4],[-2,2,3],[1,1,4],[3,2,3],[6,1,4],[8,2,5]])B(x,3,w,k)},
+    curtain=()=>{for(let n=0;n<9;n++){const w=Math.max(2,Math.round(10-n*1.15));B(-11,1+n,w,1);B(11-w,1+n,w,1)}B(0,-6,1,6,HD)},
+    sweep=()=>{for(let n=0;n<7;n++)B(-11,1+n,Math.max(2,Math.round(18-n*2.7)),1);for(let n=0;n<5;n++)B(9-(n<2?2-n:0),1+n,2+(n<2?2-n:0),1);B(5,-5,1,6,HD);B(-6,2,7,1,HD)};
+  if(h===7){dome();full();lock(-14,1,22,4);lock(10,1,22,4);B(-13,20,5,3);B(8,20,5,3)}
+  if(h===8){dome();curtain();lock(-14,1,42,4);lock(10,1,42,4)}
+  if(h===9){dome();sweep();const w=[0,1,2,1,-1,-2,-1,1];for(const m of[-1,1])w.forEach((q,n)=>{const x=m>0?10+q:-16-q;B(x,2+n*5,6,5);B(m>0?x+4:x+1,3+n*5,1,3,HL);B(m>0?x:x+5,4+n*5,1,3,HD)});B(-14,42,4,2);B(10,42,4,2)}
+  if(h===10){dome();thin();lock(-13,1,18,2);lock(11,1,18,2)}
+  if(h===11){dome();for(let n=0;n<5;n++){const w=Math.max(1,6-n);B(-11,1+n,w,1);B(11-w,1+n,w,1)}B(-3,1,2,3);B(1,1,1,2);lock(-13,2,19,2);lock(11,2,19,2)}
+  if(h===12){dome();thin();lock(-14,1,38,3);lock(11,1,38,3);B(-16,36,4,3);B(12,36,4,3);B(-17,35,2,2);B(15,35,2,2)}
+  if(h===13){dome();B(-10,1,20,6);B(-6,2,1,5,HD);B(-1,2,1,5,HD);B(4,2,1,5,HD);B(-14,1,5,18);B(9,1,5,18);B(-12,3,1,15,HD);B(11,3,1,15,HD);B(-15,19,3,26);B(12,19,3,26)}
+  if(h===14){dome();curtain();for(const m of[-1,1]){B(m>0?11:-13,2,2,16);for(let n=0;n<5;n++){const x=m>0?11:-17;RR(g,x,y+17+n*5,6,6,HAIR,1);B(x+1,18+n*5,2,1,HL);B(x+2,21+n*5,3,1,HD)}B(m>0?12:-16,42,4,2,tie);B(m>0?12:-16,44,4,4)}}
+  if(h===15){dome();sweep();lock(11,1,17,2);B(-14,2,4,16);for(let n=0;n<6;n++){const x=-16+[0,1,1,2,2,2][n];RR(g,x,y+16+n*5,8,6,HAIR,2);B(x+1,17+n*5,3,1,HL);B(x+2,20+n*5,4,1,HD)}B(-12,46,4,2,tie);B(-12,48,4,3)}
+  if(h===16){dome();thin();lock(-14,1,40,3);lock(11,1,40,3);B(-13,-1,26,1,HD)}
+  if(h===17){dome();sweep();lock(-13,1,13,3);lock(10,1,12,3);B(-14,9,2,3);B(12,8,2,3)}
+  if(h===18){dome(1);curtain();for(const m of[-1,1]){const x=(a,w)=>m>0?a:-a-w;B(x(11,4),1,4,12);B(x(13,4),11,4,2);B(x(16,2),10,2,2);B(x(11,3),13,3,12);B(x(13,4),23,4,2);B(x(16,2),22,2,2);B(x(12,1),3,1,8,HD)}}
+  if(h===19){dome();full();lock(-13,1,17,2);lock(11,1,17,2);B(-15,-4,3,6,tie);B(12,-4,3,6,tie)}
+}
+function hairFront(g,y){const h=look.hair;if(h>6)return longFront(g,y,h);const B=(x,b,w,k,q=HAIR)=>R(g,x,y+b,w,k,q),sides=(k,w=3)=>{B(-12,2,w,k);B(12-w,2,w,k)};
   if(h===0){RR(g,-12,y-5,24,9,HAIR,3);sides(8);B(-9,3,5,3);B(-3,3,4,2);B(3,3,6,4);B(-7,-7,4,3);B(1,-8,3,4);B(6,-6,4,2)}
   if(h===1){RR(g,-12,y-6,24,10,HAIR,4);sides(9);B(-9,3,18,3);B(-8,6,4,1);B(-1,6,5,1);B(6,6,2,1)}
   if(h===2){RR(g,-13,y-6,26,9,HAIR,4);sides(9,4);B(-9,2,6,3);B(-9,5,3,2);B(3,2,6,3);B(6,5,3,2);B(-1,-5,1,6,HD)}
@@ -259,33 +288,43 @@ function hairFront(g,y){const h=look.hair,B=(x,b,w,k,q=HAIR)=>R(g,x,y+b,w,k,q),s
   if(h===4)for(const[q,b]of[[-14,-3],[-10,-8],[-4,-10],[3,-9],[7,-4],[-14,3],[8,3],[-8,-3],[-2,-3],[3,-3]]){RR(g,q,y+b,7,7,HAIR,2);B(q+2,b+1,2,1,HL)}
   if(h===5){RR(g,-12,y-7,24,9,HAIR,4);sides(7,2);for(const q of[-7,-2,3,8])B(q,-5,1,6,HD)}
   if(h===6){RR(g,-10,y-2,20,4,STUB,2);B(-6,0,5,1,SKH)}
-  if(h===7){RR(g,-13,y-5,26,9,HAIR,4);B(-13,2,4,19);B(9,2,4,19);B(-9,3,18,3);B(-9,6,3,1);B(5,6,4,1)}
-  if(h===8){RR(g,-13,y-5,26,8,HAIR,4);B(-13,2,3,24);B(10,2,3,24);B(-10,2,7,2);B(-10,4,4,3);B(3,2,7,2);B(6,4,4,3);B(-1,-4,1,5,HD)}
-  if(h===9){RR(g,-14,y-6,28,9,HAIR,5);B(-14,2,4,20);B(10,2,4,20);B(-15,14,3,6);B(12,14,3,6);B(-10,2,4,4);B(-2,2,12,2);B(4,4,6,3)}
-  if(h===10){RR(g,-12,y-6,24,8,HAIR,4);sides(8,2);B(-10,2,14,2);B(-10,4,8,2);B(-10,6,4,1)}
-  if(h===11){RR(g,-12,y-5,24,8,HAIR,4);sides(10,2);B(-8,3,3,3);B(-2,3,3,2);B(5,3,3,3)}
   if(h!==4&&h!==6)B(-7,-3,8,1,HL)}
 function eyes(g,e,s,bl){const k=look.eye;
+  if(k>3){ // 안쪽에서 바깥쪽으로 그려 좌우를 맞춘다
+    const BR='#5b3a2a',LB='#a06a48',v=clamp(s,-1,1);
+    for(const m of[-1,1]){const E=(a,b,w,h,q,mv=0)=>R(g,(m>0?3+a:-3-a-w)+mv,e+b,w,h,q),x=m>0?3:-8,dot=(a,b,w=1,h=1)=>R(g,x+a+v,e+b,w,h,'#fff');
+      if(k===6){E(0,-4,2,1,HAIR);E(2,-5,3,1,HAIR)}else if(k===7){E(0,-5,2,1,HAIR);E(2,-4,3,1,HAIR)}else{E(1,-5,3,1,HAIR);E(4,-4,1,1,HAIR)}
+      if(bl||k===8){E(0,1,1,1,INK);E(1,bl&&k!==8?2:0,3,1,INK);E(4,1,1,1,INK);E(5,bl&&k!==8?1:2,1,1,INK);continue}
+      if(k===4){E(0,-1,5,4,'#fff');E(1,-1,3,4,BR,v);E(2,0,1,2,INK,v);E(0,-2,5,1,INK);E(5,-3,1,1,INK);E(5,-1,1,1,INK);dot(1,-1)}
+      if(k===5){E(1,-1,3,5,BR,v);E(1,-1,3,2,INK,v);E(1,3,3,1,LB,v);E(0,-2,4,1,INK);E(4,-1,1,1,INK);dot(1,-1,1,2);dot(3,2)}
+      if(k===6){E(0,0,4,3,'#fff');E(1,-1,3,4,BR,v);E(2,0,1,2,INK,v);E(0,-1,4,1,INK);E(3,-2,2,1,INK);E(5,-3,1,1,INK);E(4,-1,1,2,INK);E(2,3,2,1,LINE);dot(1,0)}
+      if(k===7){E(0,-1,4,4,'#fff');E(0,-1,3,4,BR,v);E(0,-1,3,2,INK,v);E(0,-2,3,1,INK);E(3,-1,1,1,INK);E(4,0,1,2,INK);E(5,2,1,1,INK);dot(1,-1);E(1,3,3,1,LINE)}
+      if(k===9){E(0,-2,5,6,'#fff');E(0,-2,4,6,BR,v);E(0,-2,4,2,INK,v);E(1,2,3,1,LB,v);E(0,3,4,1,LB,v);E(0,-3,5,1,INK);E(5,-2,1,2,INK);E(5,-4,1,1,INK);dot(1,-2,2,2);dot(3,2)}}
+    return}
   if(k===4||k===2){R(g,-8,e-4,4,1,HAIR);R(g,4,e-4,4,1,HAIR)}else if(k!==3){R(g,-8,e-3,5,1,HAIR);R(g,3,e-3,5,1,HAIR)}else{R(g,-8,e-4,3,1,HAIR);R(g,-5,e-3,3,1,HAIR);R(g,5,e-4,3,1,HAIR);R(g,2,e-3,3,1,HAIR)}
   if(bl){R(g,-8,e+1,5,1,INK);R(g,3,e+1,5,1,INK);return}
   if(k===0){for(const x of[-8,3])R(g,x,e,5,1,INK);R(g,-7,e+1,4,2,'#fff');R(g,3,e+1,4,2,'#fff');R(g,-6+s,e+1,2,2,INK);R(g,4+s,e+1,2,2,INK);R(g,-7,e+4,4,1,LINE);R(g,3,e+4,4,1,LINE)}
   if(k===1)for(const x of[-7,4]){R(g,x+s*.5,e-1,3,5,INK);R(g,x+s*.5,e-1,1,2,'#fff')}
   if(k===2)for(const x of[-8,3]){R(g,x+1,e-1,3,1,INK);R(g,x+1,e,3,3,INK);R(g,x+1+(s>0),e,1,1,'#fff');R(g,x<0?x-1:x+5,e+1,1,1,INK)}
-  if(k===3){R(g,-8,e-1,2,1,INK);R(g,-7,e,5,1,INK);R(g,6,e-1,2,1,INK);R(g,2,e,5,1,INK);R(g,-6,e+1,4,1,'#fff');R(g,2,e+1,4,1,'#fff');R(g,-5+s,e+1,2,1,INK);R(g,3+s,e+1,2,1,INK)}
-  if(k===4)for(const x of[-8,3]){R(g,x,e-1,5,1,INK);R(g,x<0?x-1:x+5,e-2,1,2,INK);R(g,x+1,e,3,4,'#fff');R(g,x+1+(s>0),e,2,4,'#5b3a2a');R(g,x+1+(s>0),e,1,1,'#fff')}}
+  if(k===3){R(g,-8,e-1,2,1,INK);R(g,-7,e,5,1,INK);R(g,6,e-1,2,1,INK);R(g,2,e,5,1,INK);R(g,-6,e+1,4,1,'#fff');R(g,2,e+1,4,1,'#fff');R(g,-5+s,e+1,2,1,INK);R(g,3+s,e+1,2,1,INK)}}
 // 28세 직장인: 표정은 공통, 생김새는 look을 따른다
 function head(g,y,mood,f,sun){
   R(g,-4,y+21,8,6,SKD);
   R(g,-13,y+10,2,6,SKD);R(g,11,y+10,2,6,SKD);
-  RR(g,-11,y,22,20,SK,2);RR(g,-9,y+16,18,7,SK,3);R(g,8,y+4,3,13,SKH);
+  const J=look.jaw; // 얼굴형
+  if(J===1){RR(g,-11,y,22,18,SK,2);RR(g,-12,y+6,24,14,SK,4);RR(g,-10,y+12,20,11,SK,5)}
+  else if(J===2){RR(g,-11,y,22,22,SK,2);R(g,-9,y+21,18,2,SK)}
+  else if(J===3){RR(g,-11,y,22,15,SK,2);[11,11,10,10,9,8,7,6,4].forEach((q,n)=>R(g,-q,y+14+n,q*2,1,SK))}
+  else{RR(g,-11,y,22,20,SK,2);RR(g,-9,y+16,18,7,SK,3)}
+  R(g,8,y+4,3,J===3?9:13,SKH);
   if(look.beard===1){R(g,-7,y+19,14,2,STUB);R(g,-5,y+21,10,1,STUB)}
-  if(look.beard===3){R(g,-9,y+14,3,6,HAIR);R(g,6,y+14,3,6,HAIR);RR(g,-8,y+18,16,6,HAIR,2)}
+  if(look.beard===3){R(g,J===3?-8:-9,y+14,3,6,HAIR);R(g,J===3?5:6,y+14,3,6,HAIR);RR(g,J===3?-6:-8,y+18,J===3?12:16,6,HAIR,2)}
   if(look.blush||mood==='happy'&&look.sex==='f'){R(g,-9,y+14,4,2,'#ff8f8f');R(g,5,y+14,4,2,'#ff8f8f')}
   if(look.freck)for(const x of[-8,-6,-4,3,5,7])R(g,x,y+14+(x&2?1:0),1,1,LINE);
   if(look.mole)R(g,6,y+17,1,1,INK);
   hairFront(g,y);
   if(look.ear){R(g,-13,y+16,2,3,'#ffc21a');R(g,11,y+16,2,3,'#ffc21a')}
-  const e=y+10,lash=look.eye===4;
+  const e=y+10,lash=look.eye>3;
   if(mood==='cry'){
     R(g,-8,e-3,4,1,HAIR);R(g,-5,e-4,2,1,HAIR);R(g,4,e-3,4,1,HAIR);R(g,3,e-4,2,1,HAIR);
     R(g,-8,e,5,1,INK);R(g,-7,e+1,3,1,INK);R(g,3,e,5,1,INK);R(g,4,e+1,3,1,INK);if(lash){R(g,-9,e+1,1,1,INK);R(g,8,e+1,1,1,INK)}
@@ -307,11 +346,12 @@ function head(g,y,mood,f,sun){
   if(look.glass&&!sun){const q=look.glass===1?INK:'#d9a21b';for(const x of[-10,1]){R(g,x,e-2,9,1,q);R(g,x,e+4,9,1,q);R(g,x,e-1,1,5,q);R(g,x+8,e-1,1,5,q);R(g,x+2,e-1,1,2,'#fff')}R(g,-1,e,2,1,q);R(g,-12,e-1,2,1,q);R(g,10,e-1,2,1,q)}
 }
 // 차트 위를 달리는 작은 얼굴: 꾸민 내용을 작은 크기로 다시 그린다
-function mini(g,m){const h=look.hair,B=(x,y,w,k,q=HAIR)=>R(g,x,y,w,k,q);
+function mini(g,m){const H0=look.hair,h={12:8,13:8,14:2,15:8,16:9,17:1,18:7,19:1}[H0]??H0,B=(x,y,w,k,q=HAIR)=>R(g,x,y,w,k,q);
   if(h===7)RR(g,-7,-7,15,14,HD,3);if(h===8)RR(g,-7,-7,15,19,HD,3);
   if(h===9){RR(g,-8,-7,17,14,HD,3);RR(g,-9,5,19,5,HD,2);RR(g,-8,9,17,4,HD,2)}
   if(h===10){RR(g,4,-9,6,5,HD,1);RR(g,7,-6,4,15,HD,1)}if(h===11)RR(g,-3,-12,7,7,HAIR,2);
-  RR(g,-6,-5,13,12,SK,2);
+  if(H0===14)for(const x of[-9,7]){RR(g,x,2,4,12,HAIR,1);B(x,11,4,1,RED)}if(H0===19)for(const x of[-12,8])RR(g,x,-6,5,15,HAIR,2);if(H0===16){B(-6,-11,5,4,RED);B(2,-11,5,4,RED)}
+  if(look.jaw===3){RR(g,-6,-5,13,9,SK,2);RR(g,-4,2,9,5,SK,2)}else RR(g,-6,-5,13,12,SK,look.jaw===2?1:look.jaw===1?3:2);
   if(look.beard===1)B(-3,6,7,1,STUB);if(look.beard===3){B(-6,3,2,2);B(5,3,2,2);RR(g,-5,4,11,3,HAIR,1)}
   if(look.blush){B(-5,3,2,1,'#ff8f8f');B(4,3,2,1,'#ff8f8f')}if(look.freck){B(-4,3,1,1,LINE);B(4,3,1,1,LINE)}if(look.mole)B(3,5,1,1,INK);
   const cap=()=>RR(g,-7,-8,15,5,HAIR,2),side=k=>{B(-7,-4,2,k);B(6,-4,2,k)};
@@ -331,13 +371,13 @@ function mini(g,m){const h=look.hair,B=(x,y,w,k,q=HAIR)=>R(g,x,y,w,k,q);
   if(m==='cry'){B(-4,0,3,1,INK);B(2,0,3,1,INK);B(-4,1,2,6,TEAR);B(3,1,2,6,TEAR);B(-1,3,3,3,'#7a1a2c')}
   else if(m==='shock'){B(-5,-1,4,4,'#fff');B(2,-1,4,4,'#fff');B(-3,1,1,1,INK);B(4,1,1,1,INK);B(0,4,2,2,'#7a1a2c')}
   else if(m==='happy'){B(-4,1,1,1,INK);B(-3,0,1,1,INK);B(-2,1,1,1,INK);B(2,1,1,1,INK);B(3,0,1,1,INK);B(4,1,1,1,INK);B(-2,3,5,2,'#7a1a2c');B(-1,3,3,1,'#fff')}
-  else{const e=look.eye;for(const x of[-4,3]){if(e===0){B(x-(x<0?0:1),0,3,1,INK);B(x,1,2,1,INK)}if(e===1)B(x,-1,2,3,INK);if(e===2)B(x,0,2,2,INK);if(e===3){B(x<0?x-1:x+2,-1,1,1,INK);B(x-(x<0?0:1),0,3,1,INK)}if(e===4){B(x<0?x-1:x+2,-1,1,1,INK);B(x,0,2,3,'#5b3a2a');B(x,0,1,1,'#fff')}}
+  else{const e=look.eye;for(const x of[-4,3]){if(e===0){B(x-(x<0?0:1),0,3,1,INK);B(x,1,2,1,INK)}if(e===1)B(x,-1,2,3,INK);if(e===2)B(x,0,2,2,INK);if(e===3){B(x<0?x-1:x+2,-1,1,1,INK);B(x-(x<0?0:1),0,3,1,INK)}if(e===8){B(x-1,1,1,1,INK);B(x,0,1,1,INK);B(x+1,1,1,1,INK)}else if(e>3){B(x<0?x-1:x+2,e===7?1:-1,1,1,INK);B(x,-1,2,4,'#5b3a2a');B(x,-1,2,1,INK);B(x,0,1,1,'#fff')}}
     B(-1,4,3,1,look.sex==='f'?'#c8414f':'#8f4a42')}
   if(look.beard===2)B(-2,3,5,1);
   if(look.glass){const q=look.glass===1?INK:'#d9a21b';for(const x of[-6,1]){B(x,-2,6,1,q);B(x,3,6,1,q);B(x,-1,1,4,q);B(x+5,-1,1,4,q)}}
 }
 const phone=(g,x,y,col)=>{RR(g,x,y,9,14,INK,1);R(g,x+1,y+2,7,10,col);R(g,x+2,y+8,2,2,'#fff');R(g,x+4,y+5,2,3,'#fff')};
-function shades(g,mood){const y=mood==='shock'?-82:mood==='cry'?-49:-69;R(g,-11,y,22,1,INK);R(g,-10,y,9,6,INK);R(g,1,y,9,6,INK);R(g,-8,y+1,3,1,'#8fa3c9');R(g,3,y+1,3,1,'#8fa3c9')}
+function shades(g,mood,hy){const y=hy+(mood==='shock'?-5:8);R(g,-11,y,22,1,INK);R(g,-10,y,9,6,INK);R(g,1,y,9,6,INK);R(g,-8,y+1,3,1,'#8fa3c9');R(g,3,y+1,3,1,'#8fa3c9')}
 /* 집마다 다른 옷: top/sh 윗옷과 그림자, pt/ps 바지, bare 맨다리, short 반팔, deco 무늬 */
 const WEAR=[
   {top:'#9297a3',sh:'#767b88',pt:'#5f6577',ps:'#4b5060',shoe:'#3f7fd0',deco(g,y){RR(g,-7,y-1,14,6,SK,2);R(g,-10,y+13,5,3,'#b08a4e');R(g,-8,y+16,2,2,'#b08a4e');R(g,5,y+18,2,2,SK);R(g,0,y+6,2,5,'#767b88')},low(g){R(g,-9,-26,1,20,'#fff');R(g,8,-26,1,20,'#fff')}},
@@ -372,7 +412,7 @@ function hero(mood,f,t=1){const F=look.sex==='f',o=(F?WEARF:WEAR)[t],L=F?-16:-18
   if(mood==='cry'){ // 무릎 꿇고 오열
     const s=f%2;hairBack(g,-57+s*2);RR(g,-19,-9,38,9,(o.bare&&t!==5)||o.skirt?SK:o.pt,2);if(o.skirt)RR(g,-13,-10,26,7,o.pt,2);R(g,-20,-4,6,4,o.shoe);R(g,14,-4,6,4,o.shoe);
     wearBody(g,-32+s,o);arm(g,L,-29+s,20,o);arm(g,X,-29+s,20,o,0,1);R(g,L,-9,6,4,SK);R(g,X,-9,6,4,SK);
-    head(g,-57+s*2,mood,f,o.sun);if(o.sun)shades(g,mood);return}
+    head(g,-57+s*2,mood,f,o.sun);if(o.sun)shades(g,mood,-57+s*2);return}
   g.translate(0,mood==='happy'?-Math.round(Math.abs(Math.sin(f*.7))*7):0);
   const by=(f>>2)%2,hy=-77+by;hairBack(g,hy);
   R(g,-9,-27,8,25,o.pt);R(g,1,-27,8,25,o.pt);R(g,6,-25,3,22,o.ps);if(o.bare){R(g,-9,-15,8,13,SK);R(g,1,-15,8,13,SK);R(g,6,-15,3,13,SKD)}
@@ -384,7 +424,7 @@ function hero(mood,f,t=1){const F=look.sex==='f',o=(F?WEARF:WEAR)[t],L=F?-16:-18
   head(g,hy,mood,f,o.sun);
   if(mood==='shock'){arm(g,-19,-52,14,o,1);arm(g,13,-52,14,o,1,1);RR(g,-17,-64,6,13,SK,1);RR(g,11,-64,6,13,SK,1)}
   else if(mood!=='happy'){phone(g,X-1,-50+by,mood==='sneak'?'#ff6b6b':'#4db6ff');R(g,X-1,-40+by,6,5,SK);R(g,X,-36+by,6,3,SKD);if(t===6)R(g,X-1,-36+by,7,2,'#ffc21a')}
-  if(o.sun)shades(g,mood);
+  if(o.sun)shades(g,mood,hy);
 }}
 // 부장님도 꾸밀 수 있다. 기본은 깐깐한 현실 부장, 남녀 따로 저장
 const BHAIR=[['#57525c','#8d8890','#45404a','회색'],['#38263f','#5f4568','#2a1b30','검정'],['#d9d8de','#ffffff','#b3b1bb','흰색'],['#6b3f2a','#95613f','#4f2c1d','갈색']];
@@ -707,7 +747,7 @@ addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyP')pau?resume(
 
 /* ---------- 꾸미기 화면 ---------- */
 let tab=0,pv=1,pm=0,full=false,who='me';const TABS={me:['기본','머리','얼굴','포인트'],boss:['기본','머리','얼굴','정장']},MOODS=['calm','happy','shock','cry'];
-function face(o){const q=document.createElement('canvas');q.width=q.height=36;const x=q.getContext('2d'),old=look;x.imageSmoothingEnabled=false;look={...look,...o};paint();sprite(g=>{hairBack(g,-32);head(g,-32,'calm',5)},18,42,1,x);look=old;paint();return q}
+function face(o){const q=document.createElement('canvas');q.width=q.height=42;const x=q.getContext('2d'),old=look;x.imageSmoothingEnabled=false;look={...look,...o};paint();sprite(g=>{hairBack(g,-32);head(g,-32,'calm',5)},21,46,1,x);look=old;paint();return q}
 function bface(o){const q=document.createElement('canvas');q.width=q.height=56;const x=q.getContext('2d');sprite(boss(9,{...bl,...o}),28,108,1,x);return q}
 function wear(){
   const Q=who==='boss';for(const b of $('who').children)b.setAttribute('aria-pressed',b.dataset.w===who);$('wv').hidden=Q;
@@ -725,15 +765,15 @@ function wear(){
     if(tab===3)row('정장 색',SUITS.map((x,i)=>[x[3],L.suit===i,set('suit',i),0,x[0]]));
     return}
   if(tab===0){sex(looks,setSex);skin();reset(BASE)}
-  if(tab===1){row('머리 모양',list('hair',1));color(HAIRS)}
-  if(tab===2){row('눈매',list('eye',1));row('수염',list('beard',1))}
+  if(tab===1){const all=list('hair',1),men=all.slice(0,7),women=[12,8,9,18,16,10,19,14,15,11,13,7,17].map(i=>all[i]);row('머리 모양',look.sex==='f'?[...women,...men]:[...men,...women]);color(HAIRS)}
+  if(tab===2){const E=list('eye',1);row('얼굴형',list('jaw',1));row('눈매',(look.sex==='f'?[5,9,6,7,8,4,1,2,3,0]:[0,1,2,3,7,6,5,8,9,4]).map(i=>E[i]));row('수염',list('beard',1))}
   if(tab===3){row('안경',list('glass',1));row('포인트 (여러 개 가능)',Object.entries(OPT.ex).map(([k,n])=>[n,!!look[k],()=>{look[k]=look[k]?0:1},face({[k]:1})]))}
 }
 $('wt').onclick=e=>{const b=e.target.closest('button');if(b){tab=+b.dataset.i;full=false;wear();$('wp').scrollTop=0}};
 $('who').onclick=e=>{const w=e.target.dataset.w;if(w){who=w;tab=0;wear();$('wp').scrollTop=0}};
 $('dress').onclick=()=>{audio();mode='dress';who='me';tab=0;pv=1;pm=0;full=false;$('title').hidden=$('end').hidden=true;$('snd').hidden=true;$('dr').hidden=false;wear()};
 $('wok').onclick=()=>{mode='title';$('dr').hidden=true;$('title').hidden=$('snd').hidden=false;hello()};
-$('wr').onclick=()=>{const r=n=>Math.random()*n|0;if(who==='boss'){for(const i in BMAX)bl[i]=r(BMAX[i]+1);if(bl.sex==='f'||Math.random()<.5)bl.beard=0;saveBoss();wear();tone(880,.08);return}const f=look.sex==='f';Object.assign(look,{skin:r(5),hair:Math.random()<.85?(f?7+r(5):r(6)):r(12),hc:Math.random()<.5?r(3):r(8),eye:r(5),glass:Math.random()<.6?0:1+r(2),beard:f||Math.random()<.5?0:1+r(3)});for(const k in OPT.ex)look[k]=Math.random()<.25?1:0;saveLook();wear();tone(880,.08)};
+$('wr').onclick=()=>{const r=n=>Math.random()*n|0;if(who==='boss'){for(const i in BMAX)bl[i]=r(BMAX[i]+1);if(bl.sex==='f'||Math.random()<.5)bl.beard=0;saveBoss();wear();tone(880,.08);return}const f=look.sex==='f';Object.assign(look,{skin:r(5),hair:Math.random()<.9?(f?7+r(13):r(6)):r(20),hc:Math.random()<.5?r(3):r(8),eye:f?(Math.random()<.85?4+r(6):r(10)):Math.random()<.85?r(4):r(10),jaw:r(4),glass:Math.random()<.6?0:1+r(2),beard:f||Math.random()<.5?0:1+r(3)});for(const k in OPT.ex)look[k]=Math.random()<.25?1:0;saveLook();wear();tone(880,.08)};
 $('vh').onclick=()=>{if(full)pv=(pv+1)%7;full=true};$('vm').onclick=()=>{pm=(pm+1)%4};
 function hello(){$('nb').hidden=!look.name;$('best').textContent=look.name?look.name+' 님, '+(best?'최고 '+short(best):'시드 1,000만원'):'시드 1,000만원으로 시작. 차트는 전부 가상이에요.'}hello();
 if(location.protocol==='file:')window.__g={get s(){const p=mode==='play';return{mode,T,n,die,next:p&&!die?pts[nextI()].t:null,v:p?value():asset,peak,tier,home,st}},tap:()=>tap(performance.now()),look(o){Object.assign(look,o);paint()},boss(o){Object.assign(bl,o)},demo(t,m){tier=t;if(m)mood=m}};
