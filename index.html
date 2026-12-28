@@ -43,6 +43,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #hud{position:absolute;inset:0 0 auto;padding:12px 16px;pointer-events:none}
 #row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:8px}
 #money{font-size:clamp(24px,7.4vw,32px);font-weight:700;line-height:1.1}
+#money{transform-origin:0 100%;transition:transform .12s}#money.gain{color:var(--red);transform:scale(1.1)}
 #pct{font-weight:700;font-size:16px}
 #combo{font-weight:700;font-size:20px;text-align:right;line-height:1.1}
 #snd{position:absolute;right:12px;top:12px;z-index:3;min-height:44px;padding:0 12px;border:2px solid var(--ink);background:var(--paper);font-size:13px}
@@ -537,7 +538,7 @@ function room(t,y,h,f){
 }
 
 /* ---------- 상태 ---------- */
-let pau=false,cd=0,home=1,lv=0,mode='title',T=0,last=0,F=0,pts=[],k=0,n=0,made=0,holding=false,buyP=0,buyA=0,asset=CFG.seed,peak=CFG.seed,shown=CFG.seed,streak=0,st,mood='calm',moodT=0,say='',sayT=0,tier=1,flash=0,shake=0,pops=[],coins=[],camLo=-.1,camHi=.1,best=0,die=null,lastHit=-1,bills=[];
+let gainT=0,pau=false,cd=0,home=1,lv=0,mode='title',T=0,last=0,F=0,pts=[],k=0,n=0,made=0,holding=false,buyP=0,buyA=0,asset=CFG.seed,peak=CFG.seed,shown=CFG.seed,streak=0,st,mood='calm',moodT=0,say='',sayT=0,tier=1,flash=0,shake=0,pops=[],coins=[],camLo=-.1,camHi=.1,best=0,die=null,lastHit=-1,bills=[];
 try{best=+localStorage.getItem('bujang-best4')||0}catch{}
 // 단계별 대사: [반지하, 회사원, 원룸, 오피스텔, 서울 아파트, 한강뷰, 건물주]
 const LINES={
@@ -567,7 +568,7 @@ function gen(){while(!die&&pts.at(-1).t<T+5){
 function start(){audio();mode='play';pau=false;cd=0;$('pz').hidden=true;$('ps').hidden=false;T=0;k=2;n=lv=0;home=1;made=1;holding=false;asset=shown=peak=CFG.seed;streak=0;st={perfect:0};mood='calm';moodT=0;tier=1;pops=[];coins=[];die=null;sayT=0;lastHit=-1;
   pts=[{t:-1,p:0,skip:1},{t:.6,p:.1,top:true,skip:1},{t:2,p:-.03,top:false}];gen();camLo=-.1;camHi=.15;
   $('title').hidden=$('end').hidden=true;$('hud').hidden=false;$('snd').hidden=true;tone(523,.1);setTimeout(()=>tone(784,.15),100)}
-const value=()=>die?die.base*(T>die.t1?Math.exp(price(T)-die.p1):1):holding?buyA*Math.exp(price(T)-buyP):asset;
+const value=()=>die?die.base*(T>die.t1?Math.exp(price(T)-die.p1):1):holding?buyA:asset; // 팔기 전까지는 내 돈이 아니므로 산 금액 그대로 보여준다
 const nextI=()=>{let i=k;while(pts[i].skip)i++;return i};
 const pop=(s,col,y=0,big)=>pops.push({s,col,x:NX,y:yOf(price(T))-14+y,t:0,big});
 function tap(ts){
@@ -577,7 +578,7 @@ function tap(ts){
   const i=nextI(),dt=t-pts[i].t;if(dt<-OK()){fail(i,dt);return}
   const perf=Math.abs(dt)<=CFG.perfect;streak=perf?streak+1:0;if(perf)st.perfect++;n++;lv++;lastHit=t;k=i+1;const lab=perf?'퍼펙트!':'좋아!';
   if(!holding){holding=true;buyA=asset;buyP=price(T);pop(lab,RED,0,perf);if(sayT<=0&&Math.random()<.3)speak('buy');tone(392+Math.min(n,60)*7,.09)}
-  else{let r=Math.exp(price(T)-buyP);if(r>1)r=1+(r-1)*(1+Math.min(streak,CFG.streakMax)*CFG.streak+(perf?CFG.perfectBonus:0));asset=buyA*r;holding=false;peak=Math.max(peak,asset+own());pop(lab+' '+ptxt((r-1)*100),RED,0,perf);mood='happy';moodT=.4;if(sayT<=0&&Math.random()<.4)speak('good');
+  else{let r=Math.exp(price(T)-buyP);if(r>1)r=1+(r-1)*(1+Math.min(streak,CFG.streakMax)*CFG.streak+(perf?CFG.perfectBonus:0));asset=buyA*r;holding=false;if(r>1)gainT=.32;peak=Math.max(peak,asset+own());pop(lab+' '+ptxt((r-1)*100),RED,0,perf);mood='happy';moodT=.4;if(sayT<=0&&Math.random()<.4)speak('good');
     tone(784+Math.min(n,60)*9,.12);for(let j=0;j<(perf?12:5);j++)coins.push({x:90+rnd(-10,10),y:H-70,vx:rnd(-50,50),vy:rnd(-130,-60)})}
 }
 // 총재산이 되면 집을 산다: 돈은 집으로 빠지고 차트는 잠깐 숨을 돌린다
@@ -681,7 +682,7 @@ function frame(now){
     coins=coins.filter(o=>o.y<H+5);for(const o of coins){o.vy+=360*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;R(c,o.x-3,o.y-3,6,6,INK);R(c,o.x-2,o.y-2,4,4,'#ffd23e')}
     pops=pops.filter(o=>o.t<.8);for(const o of pops){o.t+=dt;label(o.s,o.x,o.y-Math.max(0,o.t)*22,o.col,o.big?14:12)}
     c.restore();
-    shown+=(v-shown)*(1-Math.exp(-dt*14));const x=HOME[home+1],w=x?x.price+x.rest-own():0;$('money').textContent=won(shown);$('pct').textContent=home>1?HOME[home].name+' '+short(own())+' 보유':'주식 계좌';$('goal').firstChild.style.width=(x?clamp(Math.min(v,shown)/w,0,1)*100:100)+'%';$('goal').lastChild.textContent=x?HOME[home+1].name+'까지 '+short(Math.max(0,w-v)):'다 이뤘다. 이제 재미로 한다';$('combo').textContent=n?n+'번째':'';
+    shown+=(v-shown)*(1-Math.exp(-dt*12));gainT-=dt;$('money').className=gainT>0&&!die?'gain':'';const x=HOME[home+1],w=x?x.price+x.rest-own():0;$('money').textContent=won(shown);$('pct').textContent=home>1?HOME[home].name+' '+short(own())+' 보유':'주식 계좌';$('goal').firstChild.style.width=(x?clamp(Math.min(v,shown)/w,0,1)*100:100)+'%';$('goal').lastChild.textContent=x?HOME[home+1].name+'까지 '+short(Math.max(0,w-v)):'다 이뤘다. 이제 재미로 한다';$('combo').textContent=n?n+'번째':'';
     if(die&&T>die.t2+.9)finish();
   }else{
     const y=Math.round(H*.6);R(c,0,0,W,y,mood==='cry'?'#a9c3ea':YEL);room(tier,y,H-y,f);R(c,0,y-2,W,3,INK);
