@@ -24,6 +24,8 @@
 html,body{height:100%;height:100svh;overflow:hidden}
 body{margin:0;background:#e0232e;color:var(--ink);font:16px/1.5 Galmuri11,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;cursor:pointer}
+button:active:not(:disabled){transform:translateY(2px);filter:brightness(.9)}
+#dress:active,#rank:active,#copy:active,#home:active{transform:translateY(4px)!important;box-shadow:0 1px 0 var(--ink)!important}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -201,6 +203,8 @@ const W=180;let H=320,SY=190;
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function size(){const r=$('stage').getBoundingClientRect();if(!r.width)return;H=clamp(Math.round(W*r.height/r.width),230,440);cv.width=W;cv.height=H;SY=Math.round(H*.6)}
 const ro=new ResizeObserver(size);ro.observe($('stage'));size();
+
+document.addEventListener('touchstart',()=>{},{passive:true}); // 아이폰에서 버튼 눌림 효과가 나오게 한다
 
 /* ---------- 소리 ---------- */
 let ac,snd=true;
