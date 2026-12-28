@@ -15,8 +15,10 @@
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<link rel="preload" href="fonts/Galmuri11-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
 :root{color-scheme:light;--yel:#ffd94a;--ink:#241a2e;--red:#e0232e;--blue:#1c50d8;--paper:#fff8dc}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -167,7 +169,7 @@ h1{margin:0;font-size:clamp(38px,12.5vw,54px);line-height:1.08;font-weight:700;c
 <button id="snd" aria-pressed="true">소리 켜짐</button>
 </main>
 
-<script src="config.js"></script>
+<script src="config.js?v=2"></script>
 <script>
 {
 /* ===== 밸런스: 여기 숫자만 바꿔도 게임 느낌이 달라져요 ===== */
