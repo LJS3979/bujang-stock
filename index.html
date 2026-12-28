@@ -114,7 +114,7 @@ h1{margin:0;font-size:clamp(38px,12.5vw,54px);line-height:1.08;font-weight:700;c
 .gr canvas{display:block;width:56px;height:56px;margin:0 auto 2px;image-rendering:pixelated}
 .gr .sw{height:44px;box-shadow:none!important}.gr .sw[aria-pressed=true]{outline:3px solid var(--red);outline-offset:1px}
 #nick{width:100%;min-height:46px;padding:0 12px;border:2px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);font:16px Galmuri11,sans-serif;user-select:text;-webkit-user-select:text;touch-action:auto}
-#wb{display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:10px 16px 14px;border-top:3px solid var(--ink)}
+#wb{display:grid;grid-template-columns:1fr 1fr 1.8fr;gap:8px;padding:10px 16px 14px;border-top:3px solid var(--ink)}
 #wb button{min-height:50px;border:3px solid var(--ink);background:#fff;font-weight:700;font-size:17px}#wb #wok{background:var(--red);color:#fff}
 #who{position:absolute;top:10px;left:12px;display:flex;border:2px solid var(--ink)}#who button{min-height:42px;padding:0 14px;border:0;background:var(--paper);font-weight:700;font-size:14px}#who [aria-pressed=true]{background:var(--red);color:#fff}
 #wv{position:absolute;left:12px;right:12px;bottom:calc(53% + 10px);display:flex;justify-content:space-between}
@@ -149,7 +149,7 @@ h1{margin:0;font-size:clamp(38px,12.5vw,54px);line-height:1.08;font-weight:700;c
   <div id="wv"><button id="vh">다음 집 옷</button><button id="vm">다른 표정</button></div>
   <section id="wd" aria-label="캐릭터 꾸미기">
     <div id="wt" role="tablist"></div><div id="wp"></div>
-    <div id="wb"><button id="wr">랜덤</button><button id="wok">이걸로 할래</button></div>
+    <div id="wb"><button id="wr">랜덤</button><button id="wno">취소</button><button id="wok">이걸로 할래</button></div>
   </section>
 </div>
 <style>
@@ -722,7 +722,7 @@ async function ranking(){
     board=list;keepLocal('bujang-board',JSON.stringify(list));drawBoard(list);
     msg(mine==='taken'?'다른 분이 먼저 쓰는 닉네임이라 내 기록이 안 올라갔어요. 메인에서 이름을 바꿔주세요.':list.length?'':'아직 아무도 없어요. 첫 번째로 올라가 보세요.');
   }catch{msg(old?'최신 순위를 못 불러와서 지난번 순위를 보여드려요. ':'순위를 못 불러왔어요. 인터넷을 확인하고 다시 해주세요. ');const b=document.createElement('button');b.textContent='다시 불러오기';b.onclick=ranking;$('rm').append(b)}}
-$('rank').onclick=ranking;$('rx').onclick=()=>$('rk').hidden=true;
+$('rank').onclick=()=>{openLayer(()=>$('rk').hidden=true);ranking()};$('rx').onclick=()=>{$('rk').hidden=true;shutLayer()};
 
 /* ---------- 첫 화면 연출 (페이지를 열 때 한 번, 터치하면 건너뛴다) ---------- */
 const skipIntro=()=>{intro=INTRO;$('stage').classList.remove('hold');$('title').classList.remove('wait','in')};
@@ -753,7 +753,7 @@ function wear(){
   const Q=who==='boss';for(const b of $('who').children)b.setAttribute('aria-pressed',b.dataset.w===who);$('wv').hidden=Q;
   $('wt').innerHTML=TABS[who].map((x,i)=>`<button role="tab" aria-selected="${i===tab}" data-i="${i}">${x}</button>`).join('');
   const p=$('wp');p.textContent='';
-  const row=(t,items)=>{const h=document.createElement('h3');h.textContent=t;const d=document.createElement('div');d.className='gr';for(const[lab,on,go,cv,bgc]of items){const b=document.createElement('button');b.setAttribute('aria-pressed',on);if(cv)b.append(cv);if(bgc){b.className='sw';b.style.background=bgc;b.ariaLabel=lab}else b.append(lab);b.onclick=()=>{go();Q?saveBoss():saveLook();const y=p.scrollTop;wear();p.scrollTop=y;tone(600,.05)};d.append(b)}p.append(h,d)};
+  const row=(t,items)=>{const h=document.createElement('h3');h.textContent=t;const d=document.createElement('div');d.className='gr';for(const[lab,on,go,cv,bgc]of items){const b=document.createElement('button');b.setAttribute('aria-pressed',on);if(cv)b.append(cv);if(bgc){b.className='sw';b.style.background=bgc;b.ariaLabel=lab}else b.append(lab);b.onclick=()=>{go();Q?keepBoss():(keep(),paint());const y=p.scrollTop;wear();p.scrollTop=y;tone(600,.05)};d.append(b)}p.append(h,d)};
   const L=Q?bl:look,O=Q?BOPT:OPT,fc=Q?bface:face,set=(k,v)=>()=>{L[k]=v},list=(k,pic)=>O[k].map((n,i)=>[n,L[k]===i,set(k,i),pic&&fc({[k]:i})]);
   const sex=(all,go)=>row('성별',[['m','남성'],['f','여성']].map(([x,n])=>[n,L.sex===x,()=>go(x),fc({sex:x,...(L.sex===x?{}:all[x])})])),
     skin=()=>row('피부',SKINS.map((x,i)=>['피부 '+(i+1),L.skin===i,set('skin',i),0,x[0]])),reset=base=>row('처음으로',[['기본 모습',false,()=>{Object.assign(L,base[L.sex])}]]),
@@ -771,9 +771,21 @@ function wear(){
 }
 $('wt').onclick=e=>{const b=e.target.closest('button');if(b){tab=+b.dataset.i;full=false;wear();$('wp').scrollTop=0}};
 $('who').onclick=e=>{const w=e.target.dataset.w;if(w){who=w;tab=0;wear();$('wp').scrollTop=0}};
-$('dress').onclick=()=>{audio();mode='dress';who='me';tab=0;pv=1;pm=0;full=false;$('title').hidden=$('end').hidden=true;$('snd').hidden=true;$('dr').hidden=false;wear()};
-$('wok').onclick=()=>{mode='title';$('dr').hidden=true;$('title').hidden=$('snd').hidden=false;hello()};
-$('wr').onclick=()=>{const r=n=>Math.random()*n|0;if(who==='boss'){for(const i in BMAX)bl[i]=r(BMAX[i]+1);if(bl.sex==='f'||Math.random()<.5)bl.beard=0;saveBoss();wear();tone(880,.08);return}const f=look.sex==='f';Object.assign(look,{skin:r(5),hair:Math.random()<.9?(f?7+r(13):r(6)):r(20),hc:Math.random()<.5?r(3):r(8),eye:f?(Math.random()<.85?4+r(6):r(10)):Math.random()<.85?r(4):r(10),jaw:r(4),glass:Math.random()<.6?0:1+r(2),beard:f||Math.random()<.5?0:1+r(3)});for(const k in OPT.ex)look[k]=Math.random()<.25?1:0;saveLook();wear();tone(880,.08)};
+// 꾸미는 동안은 미리보기일 뿐이고, '이걸로 할래'를 눌러야 저장된다
+let before=null;
+function closeDress(ok){
+  if(mode!=='dress')return;
+  if(ok){saveLook();saveBoss()}else if(before){const q=JSON.parse(before);look=q.look;bl=q.bl;for(const x of['m','f']){looks[x]=q.looks[x];bosses[x]=q.bosses[x]}paint()}
+  before=null;mode='title';$('dr').hidden=true;$('title').hidden=$('snd').hidden=false;hello()}
+// 브라우저 뒤로가기는 페이지를 나가는 대신 열린 화면을 닫는다
+let layer=null;const solo=(()=>{try{return window.top===window}catch{return false}})();
+const openLayer=f=>{layer=f;if(solo)try{history.pushState({ui:1},'')}catch{}};
+const shutLayer=()=>{layer=null;if(solo&&history.state?.ui)history.back()};
+addEventListener('popstate',()=>{const f=layer;layer=null;f?.()});
+$('wno').onclick=()=>{closeDress(false);shutLayer()};
+$('dress').onclick=()=>{before=JSON.stringify({look,looks,bl,bosses});openLayer(()=>closeDress(false));audio();mode='dress';who='me';tab=0;pv=1;pm=0;full=false;$('title').hidden=$('end').hidden=true;$('snd').hidden=true;$('dr').hidden=false;wear()};
+$('wok').onclick=()=>{closeDress(true);shutLayer()};
+$('wr').onclick=()=>{const r=n=>Math.random()*n|0;if(who==='boss'){for(const i in BMAX)bl[i]=r(BMAX[i]+1);if(bl.sex==='f'||Math.random()<.5)bl.beard=0;keepBoss();wear();tone(880,.08);return}const f=look.sex==='f';Object.assign(look,{skin:r(5),hair:Math.random()<.9?(f?7+r(13):r(6)):r(20),hc:Math.random()<.5?r(3):r(8),eye:f?(Math.random()<.85?4+r(6):r(10)):Math.random()<.85?r(4):r(10),jaw:r(4),glass:Math.random()<.6?0:1+r(2),beard:f||Math.random()<.5?0:1+r(3)});for(const k in OPT.ex)look[k]=Math.random()<.25?1:0;keep();paint();wear();tone(880,.08)};
 $('vh').onclick=()=>{if(full)pv=(pv+1)%7;full=true};$('vm').onclick=()=>{pm=(pm+1)%4};
 function hello(){$('nb').hidden=!look.name;$('best').textContent=look.name?look.name+' 님, '+(best?'최고 '+short(best):'시드 1,000만원'):'시드 1,000만원으로 시작. 차트는 전부 가상이에요.'}hello();
 if(location.protocol==='file:')window.__g={get s(){const p=mode==='play';return{mode,T,n,die,next:p&&!die?pts[nextI()].t:null,v:p?value():asset,peak,tier,home,st}},tap:()=>tap(performance.now()),look(o){Object.assign(look,o);paint()},boss(o){Object.assign(bl,o)},demo(t,m){tier=t;if(m)mood=m}};
