@@ -689,7 +689,7 @@ const NICKS=NA.flatMap(a=>NB.map(b=>a+' '+b)).filter(x=>x.length<=8);let after=n
 function askName(next){after=next;const first=!look.name;$('nh').textContent=first?'첫 출근이시네요':'이름 바꾸기';$('np').textContent=first?'주식 계좌에 쓸 닉네임을 정해주세요. 8자까지 돼요.':'8자까지 돼요.';$('nx').textContent=first?'돌아가기':'취소';$('nick').value=look.name;$('nm').hidden=false;$('nick').focus()}
 $('nm').onsubmit=async e=>{e.preventDefault();const v=$('nick').value.replace(/\s+/g,' ').trim().slice(0,8),b=$('nok');if(b.disabled)return;if(!v){$('np').textContent='한 글자라도 넣어주세요.';$('nick').focus();return}
   if(v!==look.name){audio();b.disabled=true;b.textContent='확인 중';const ok=await claim(v);b.disabled=false;b.textContent='이걸로 할래';if($('nm').hidden)return;if(!ok){$('np').textContent=`'${v}'! 다른 분이 먼저 쓰고 있어요. 다른 이름으로 해주세요.`;return}}
-  look.name=v;saveLook();$('nick').blur();$('nm').hidden=true;hello();const n=after;after=null;n?.()};
+  look.name=v;saveLook();syncMe();$('nick').blur();$('nm').hidden=true;hello();const n=after;after=null;n?.()};
 $('nr').onclick=()=>{let v;do v=pick(NICKS);while(v===$('nick').value);$('nick').value=v};$('nx').onclick=()=>{$('nick').blur();$('nm').hidden=true;after=null};$('nb').onclick=()=>askName();
 $('go').onclick=()=>look.name?start():(audio(),askName(start));$('again').onclick=start;
 $('stage').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(mode==='play'){e.preventDefault();tap(e.timeStamp)}});
@@ -709,6 +709,9 @@ async function claim(v){if(!RK)return true;try{return await rpc('claim_name',{p_
 // 내 최고 기록을 올린다. 성공하면 순위를 돌려준다
 async function submit(){if(!RK||!run||!look.name)return null;const{name,...l}=look,key=JSON.stringify([run.peak,look]);if(key===sent)return 'same';
   try{const r=await rpc('submit_score',{p_id:uid,p_name:name,p_look:l,p_peak:run.peak,p_taps:run.taps,p_home:run.home});sent=key;keepLocal('bujang-sent',sent);if(mode==='end'&&Number.isInteger(r))$('es').textContent='지금 전체 '+r+'위! '+$('es').textContent;return r}catch(e){if(e.message==='name taken'&&mode==='end')$('es').textContent='닉네임이 겹쳐서 순위에 못 올렸어요. 메인에서 이름을 바꿔주세요.';return e.message==='name taken'?'taken':null}}
+// 이름이나 꾸민 모습이 바뀌면 바로 랭킹에도 알린다. 지난 순위에 있는 내 줄도 미리 고쳐둔다
+function syncMe(){const m=Array.isArray(board)&&board.find(x=>x.me);if(m){const{name,...l}=look;m.name=name;m.look=l;keepLocal('bujang-board',JSON.stringify(board))}return submit()}
+if(RK)setTimeout(syncMe,2500); // 지난번에 못 보낸 게 있으면 다시 보낸다
 const cleanLook=o=>{const q={sex:o?.sex==='f'?'f':'m'};for(const i in MAX)q[i]=Number.isInteger(o?.[i])?clamp(o[i],0,MAX[i]):BASE[q.sex][i];return q};
 function drawBoard(list){
   $('rl').textContent='';for(const x of list){const li=document.createElement('li'),el=(t,v)=>{const e=document.createElement(t);e.textContent=v;return e},m=document.createElement('div');
@@ -775,7 +778,7 @@ $('who').onclick=e=>{const w=e.target.dataset.w;if(w){who=w;tab=0;wear();$('wp')
 let before=null;
 function closeDress(ok){
   if(mode!=='dress')return;
-  if(ok){saveLook();saveBoss()}else if(before){const q=JSON.parse(before);look=q.look;bl=q.bl;for(const x of['m','f']){looks[x]=q.looks[x];bosses[x]=q.bosses[x]}paint()}
+  if(ok){saveLook();saveBoss();syncMe()}else if(before){const q=JSON.parse(before);look=q.look;bl=q.bl;for(const x of['m','f']){looks[x]=q.looks[x];bosses[x]=q.bosses[x]}paint()}
   before=null;mode='title';$('dr').hidden=true;$('title').hidden=$('snd').hidden=false;hello()}
 // 브라우저 뒤로가기는 페이지를 나가는 대신 열린 화면을 닫는다
 let layer=null;const solo=(()=>{try{return window.top===window}catch{return false}})();
