@@ -641,9 +641,12 @@ function frame(now){
     if(mood==='cry')RR(c,46,H-15,88,9,TEAR,3);sprite(hero(mood,f,tier),90,H-9);if(H*.4>118)bubble(say,90,y+4);
   }
   requestAnimationFrame(frame)}
-const NICKS=['풀매수요정','존버장인','물타기왕','손절못해','떡상기원','단타의신','익절하자','월급루팡','상한가간다','층간매수'];let after=null;
+const NA=['새벽의','눈물의','전설의','방구석','퇴근길','월요일','지각한','배고픈','졸린','야근한','떡상한','물린','몰래온','만년','신입','탕비실','점심의','화장실','무계획','구내식당'],NB=['개미','존버왕','물타기왕','단타왕','손절러','풀매수','대리','인턴','큰손','고수','투자자','월급루팡','불개미','과장','주주','예언가'];
+const NICKS=NA.flatMap(a=>NB.map(b=>a+' '+b)).filter(x=>x.length<=8);let after=null;
 function askName(next){after=next;const first=!look.name;$('nh').textContent=first?'첫 출근이시네요':'이름 바꾸기';$('np').textContent=first?'주식 계좌에 쓸 닉네임을 정해주세요. 8자까지 돼요.':'8자까지 돼요.';$('nx').textContent=first?'돌아가기':'취소';$('nick').value=look.name;$('nm').hidden=false;$('nick').focus()}
-$('nm').onsubmit=e=>{e.preventDefault();const v=$('nick').value.replace(/\s+/g,' ').trim().slice(0,8);if(!v){$('np').textContent='한 글자라도 넣어주세요.';$('nick').focus();return}look.name=v;saveLook();$('nick').blur();$('nm').hidden=true;hello();const n=after;after=null;n?.()};
+$('nm').onsubmit=async e=>{e.preventDefault();const v=$('nick').value.replace(/\s+/g,' ').trim().slice(0,8),b=$('nok');if(b.disabled)return;if(!v){$('np').textContent='한 글자라도 넣어주세요.';$('nick').focus();return}
+  if(v!==look.name){audio();b.disabled=true;b.textContent='확인 중';const ok=await claim(v);b.disabled=false;b.textContent='이걸로 할래';if($('nm').hidden)return;if(!ok){$('np').textContent=`'${v}'! 다른 분이 먼저 쓰고 있어요. 다른 이름으로 해주세요.`;return}}
+  look.name=v;saveLook();$('nick').blur();$('nm').hidden=true;hello();const n=after;after=null;n?.()};
 $('nr').onclick=()=>{let v;do v=pick(NICKS);while(v===$('nick').value);$('nick').value=v};$('nx').onclick=()=>{$('nick').blur();$('nm').hidden=true;after=null};$('nb').onclick=()=>askName();
 $('go').onclick=()=>look.name?start():(audio(),askName(start));$('again').onclick=start;
 $('stage').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(mode==='play'){e.preventDefault();tap(e.timeStamp)}});
@@ -653,15 +656,17 @@ $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('txt').tex
 const RK=window.RANK?.url&&window.RANK?.key?window.RANK:null;let run=null,uid='';
 try{run=JSON.parse(localStorage.getItem('bujang-run')||'null');uid=localStorage.getItem('bujang-id')||'';if(!uid&&RK){uid=crypto.randomUUID();localStorage.setItem('bujang-id',uid)}}catch{uid=uid||crypto.randomUUID()}
 $('rank').hidden=!RK;
-async function rpc(fn,body){const r=await fetch(RK.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:RK.key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error(r.status);return r.json()}
+async function rpc(fn,body){const r=await fetch(RK.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:RK.key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error((await r.json().catch(()=>({}))).message||r.status);return r.json()}
+// 이름을 찜한다. 겹칠 때만 false, 연결이 안 되면 일단 통과
+async function claim(v){if(!RK)return true;try{return await rpc('claim_name',{p_id:uid,p_name:v})!==false}catch{return true}}
 // 내 최고 기록을 올린다. 성공하면 순위를 돌려준다
 async function submit(){if(!RK||!run||!look.name)return null;const{name,...l}=look;
-  try{const r=await rpc('submit_score',{p_id:uid,p_name:name,p_look:l,p_peak:run.peak,p_taps:run.taps,p_home:run.home});if(mode==='end'&&Number.isInteger(r))$('es').textContent='지금 전체 '+r+'위! '+$('es').textContent;return r}catch{return null}}
+  try{const r=await rpc('submit_score',{p_id:uid,p_name:name,p_look:l,p_peak:run.peak,p_taps:run.taps,p_home:run.home});if(mode==='end'&&Number.isInteger(r))$('es').textContent='지금 전체 '+r+'위! '+$('es').textContent;return r}catch(e){if(e.message==='name taken'&&mode==='end')$('es').textContent='닉네임이 겹쳐서 순위에 못 올렸어요. 메인에서 이름을 바꿔주세요.';return e.message==='name taken'?'taken':null}}
 const cleanLook=o=>{const q={sex:o?.sex==='f'?'f':'m'};for(const i in MAX)q[i]=Number.isInteger(o?.[i])?clamp(o[i],0,MAX[i]):BASE[q.sex][i];return q};
 async function ranking(){
   $('rk').hidden=false;$('rl').textContent='';$('rm').hidden=false;$('rm').textContent='순위를 불러오는 중이에요.';
-  try{await submit();const list=await rpc('top_scores',{p_id:uid});
-    $('rm').hidden=list.length>0;$('rm').textContent='아직 아무도 없어요. 첫 번째로 올라가 보세요.';
+  try{const mine=await submit();const list=await rpc('top_scores',{p_id:uid});
+    $('rm').hidden=list.length>0&&mine!=='taken';$('rm').textContent=mine==='taken'?'다른 분이 먼저 쓰는 닉네임이라 내 기록이 안 올라갔어요. 메인에서 이름을 바꿔주세요.':'아직 아무도 없어요. 첫 번째로 올라가 보세요.';
     for(const x of list){const li=document.createElement('li'),el=(t,v)=>{const e=document.createElement(t);e.textContent=v;return e},m=document.createElement('div');
       if(x.me)li.className='me';m.append(el('strong',x.name),el('span',HOME[clamp(x.home|0,0,6)].name+', '+(x.taps|0)+'번 버팀'));
       li.append(el('b',x.rank),face(cleanLook(x.look)),m,el('em',short(Number(x.peak)||0)));$('rl').append(li)}
