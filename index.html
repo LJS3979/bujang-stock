@@ -21,12 +21,13 @@
 @font-face{font-family:Galmuri11;src:url(fonts/Galmuri11-Bold.woff2) format('woff2');font-weight:700;font-display:swap}
 :root{color-scheme:light;--yel:#ffd94a;--ink:#241a2e;--red:#e0232e;--blue:#1c50d8;--paper:#fff8dc}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html,body{height:100%;height:100svh;overflow:hidden}
 body{margin:0;background:#e0232e;color:var(--ink);font:16px/1.5 Galmuri11,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px) and (orientation:portrait){#stage{width:100%!important}}
 #stage{position:relative;height:100%;width:min(100%,62vh);margin:auto;overflow:hidden;background:var(--yel);touch-action:none}
 #cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
 </style>
@@ -58,10 +59,10 @@ h1{margin:0;font-size:clamp(38px,12.5vw,54px);line-height:1.08;font-weight:700;c
 #how b{display:inline-block;padding:0 6px;color:#fff}
 #go,#again{pointer-events:auto;min-height:56px;border:3px solid var(--ink);background:var(--red);color:#fff;font-size:22px;font-weight:700;box-shadow:0 5px 0 var(--ink);padding:0 28px}
 #start{display:flex;gap:10px;margin-top:18px}#title.wait{opacity:0}#title.in *{pointer-events:none!important}
-#title.in h1{transform-origin:0 50%;animation:stamp .22s 1.3s cubic-bezier(.2,1.6,.4,1) backwards}
+#title.in h1{animation:stamp .24s 1.28s cubic-bezier(.3,1.5,.5,1) backwards}
 #title.in #how,#title.in #start,#title.in #me{animation:rise .25s 1.55s ease-out backwards}
 #title.in #start{animation-delay:1.65s}#title.in #me{animation-delay:1.7s}
-@keyframes stamp{from{opacity:0;transform:scale(1.7) rotate(-4deg)}}@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes stamp{from{opacity:0;transform:translateY(-70px)}}@keyframes rise{from{opacity:0;transform:translateY(12px)}}
 #start{flex-wrap:wrap}#go{padding:0 20px}#rank,#dress{pointer-events:auto;min-height:56px;border:3px solid var(--ink);background:var(--paper);font-size:20px;font-weight:700;box-shadow:0 5px 0 var(--ink);padding:0 12px}
 #go:active,#again:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 #best{margin:0;font-size:14px}#me{display:flex;align-items:center;gap:10px;margin-top:8px;min-height:44px}#nb{pointer-events:auto;min-height:44px;padding:0 4px;border:0;background:none;font-size:14px;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
@@ -596,12 +597,12 @@ function melt(dt){
   if(go)if(Math.random()<dt*45)bills.push({x:90+rnd(-14,14),y:H-50,vx:rnd(-70,70),vy:rnd(-190,-110),s:Math.random()*6});
   bills=bills.filter(o=>o.y>-10&&o.y<H+10);for(const o of bills){o.x+=o.vx*dt;o.y+=o.vy*dt;o.vy+=60*dt;const w=5+Math.round(Math.abs(Math.sin(now0/90+o.s))*6);R(c,o.x-w/2-1,o.y-4,w+2,8,INK);R(c,o.x-w/2,o.y-3,w,6,'#ffd86b');R(c,o.x-1,o.y-1,2,2,'#b8862a')}
   const x=118,y=top0+14;label('-'+Math.round(r*100)+'%',x+(go?rnd(-1,1):0),y,BLUE,36);label(short(die.base*r)+' 증발',x,y+27,INK,12)}
-let now0=0,cdN=0,intro=0;const INTRO=2;
+let now0=0,cdN=0,intro=0,ready=false;const INTRO=2;
 function bubble(s,x,y){c.font='12px Galmuri11,sans-serif';const w=Math.ceil(c.measureText(s).width)+12;x=clamp(x-w/2,3,W-w-3);RR(c,x-1,y-1,w+2,20,INK,2);RR(c,x,y,w,18,'#fff',2);R(c,x+w/2-3,y+18,6,2,'#fff');R(c,x+w/2-1,y+20,3,2,'#fff');c.fillStyle=INK;c.textAlign='left';c.textBaseline='middle';c.fillText(s,Math.round(x+6),Math.round(y+10))}
 function frame(now){
   let dt=Math.min(.05,(now-last)/1000||0);last=now;now0=now;F=now/90|0;const f=F;
   if(mode==='title'&&intro<INTRO){ // 첫 화면 연출: 신났다가 부장님이 나타난다
-    intro+=dt;const y=Math.round(H*.52),t=intro,q=clamp((t-.75)/.55,0,1),hit=t>1.3&&t<1.45;
+    if(ready)intro+=dt;const y=Math.round(H*.52),t=intro,q=clamp((t-.75)/.55,0,1),hit=t>1.3&&t<1.45;
     c.save();if(hit)c.translate(rnd(-2,2)|0,rnd(-2,2)|0);R(c,-3,-3,W+6,H+6,YEL);room(1,y,H-y,f);
     if(q>0)sprite(boss(f),142+Math.round((1-q)*(1-q)*80),H+2-(q<1?Math.round(Math.abs(Math.sin(q*9))*4):0));
     sprite(hero(t<.95?'happy':t<1.6?'shock':'sneak',f),58,H-8);
@@ -683,7 +684,10 @@ $('rank').onclick=ranking;$('rx').onclick=()=>$('rk').hidden=true;
 
 /* ---------- 첫 화면 연출 (페이지를 열 때 한 번, 터치하면 건너뛴다) ---------- */
 const skipIntro=()=>{intro=INTRO;$('title').classList.remove('wait','in')};
-if(matchMedia('(prefers-reduced-motion:reduce)').matches)skipIntro();else{$('title').classList.remove('wait');$('title').classList.add('in')}
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)skipIntro();else{ // 화면 크기가 자리 잡고 글꼴이 준비된 뒤에 시작한다 (최대 0.8초 기다림)
+  const t0=performance.now();let since=t0,key='',font=false;document.fonts.load('bold 40px Galmuri11','부').then(()=>font=true,()=>font=true);
+  (function settle(){if(intro>=INTRO)return;const t=performance.now(),q=innerWidth+'x'+innerHeight;if(q!==key){key=q;since=t}
+    if(t-t0>800||font&&t-since>150){ready=true;$('title').classList.remove('wait');$('title').classList.add('in')}else requestAnimationFrame(settle)})()}
 $('stage').addEventListener('pointerdown',()=>{if(intro<INTRO)skipIntro()},true);addEventListener('keydown',()=>{if(intro<INTRO)skipIntro()},true);
 
 /* ---------- 일시정지, 메인 ---------- */
